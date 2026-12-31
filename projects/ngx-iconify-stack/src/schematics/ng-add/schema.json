@@ -21,9 +21,9 @@
     "mode": {
       "type": "string",
       "enum": ["autohost", "cdn"],
-      "default": "autohost",
-      "description": "How icons are resolved at runtime. autohost (default): scans templates, generates an offline icon subset (SSR-safe, self-hosted), adds @iconify-json/* dependencies and wires the prebuild script. cdn: uses the Iconify CDN only — no subset file, no prebuild wiring, provider is provideIconify() without offlineCollections.",
-      "x-prompt": "How should icons be loaded at runtime? (autohost: offline subset + prebuild wiring | cdn: Iconify CDN only)"
+      "default": "cdn",
+      "description": "How icons are resolved at runtime. cdn (default): uses the Iconify CDN only — no subset file, no prebuild wiring, provider is provideIconifyStack() without offlineCollections. autohost: scans templates, generates an offline icon subset (SSR-safe, self-hosted), adds @iconify-json/* dependencies and wires the prebuild script.",
+      "x-prompt": "How should icons be loaded at runtime? (cdn: Iconify CDN only | autohost: offline subset + prebuild wiring)"
     }
   },
   "required": ["project"]

@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment node
+ */
 import { HostTree } from '@angular-devkit/schematics';
 import {
   ADD_ICON_SCRIPT,

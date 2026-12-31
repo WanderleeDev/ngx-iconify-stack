@@ -1,3 +1,9 @@
+/**
+ * @vitest-environment node
+ */
+/**
+ * @vitest-environment node
+ */
 import { HostTree, Tree } from '@angular-devkit/schematics';
 import { ngAdd } from './ng-add';
 import { runRule } from './spec-run-rule';
@@ -60,11 +66,11 @@ function readJson(tree: Tree, path: string) {
 }
 
 describe('ngAdd mode', () => {
-  it('autohost (default) wires the subset provider, subset file, and prebuild', async () => {
-    const result = await runRule(ngAdd({ project: 'frontend' }), createWorkspace(), stubContext());
+  it('autohost mode wires the subset provider, subset file, and prebuild', async () => {
+    const result = await runRule(ngAdd({ project: 'frontend', mode: 'autohost' }), createWorkspace(), stubContext());
 
     const config = result.read('/src/app/app.config.ts')!.toString();
-    expect(config).toContain('provideIconify({ offlineCollections: iconSubset })');
+    expect(config).toContain('provideIconifyStack({ offlineCollections: iconSubset })');
     expect(config).toContain('iconSubset');
 
     expect(result.exists('/src/ngx-iconify/icon-subset.ts')).toBe(true);
@@ -81,7 +87,21 @@ describe('ngAdd mode', () => {
     expect(pkg.devDependencies['@iconify/collections']).toBeDefined();
   });
 
-  it('cdn mode patches a plain provideIconify() with no subset and no prebuild', async () => {
+  it('cdn (default) patches a plain provideIconifyStack() with no subset and no prebuild', async () => {
+    const result = await runRule(ngAdd({ project: 'frontend' }), createWorkspace(), stubContext());
+
+    const config = result.read('/src/app/app.config.ts')!.toString();
+    expect(config).toContain('provideIconifyStack()');
+    expect(config).not.toContain('offlineCollections');
+    expect(config).not.toContain('iconSubset');
+
+    expect(result.exists('/src/ngx-iconify/icon-subset.ts')).toBe(false);
+
+    const pkg = readJson(result, '/package.json');
+    expect(pkg.scripts?.['ngx-iconify-stack:generate-icons']).toBeUndefined();
+  });
+
+  it('cdn mode patches a plain provideIconifyStack() with no subset and no prebuild', async () => {
     const result = await runRule(
       ngAdd({ project: 'frontend', mode: 'cdn' }),
       createWorkspace(),
@@ -89,7 +109,7 @@ describe('ngAdd mode', () => {
     );
 
     const config = result.read('/src/app/app.config.ts')!.toString();
-    expect(config).toContain('provideIconify()');
+    expect(config).toContain('provideIconifyStack()');
     expect(config).not.toContain('offlineCollections');
     expect(config).not.toContain('iconSubset');
 
@@ -105,13 +125,13 @@ describe('ngAdd mode', () => {
   });
 
   it('switching autohost → cdn replaces the provider call and removes the wiring', async () => {
-    const first = await runRule(ngAdd({ project: 'frontend' }), createWorkspace(), stubContext());
+    const first = await runRule(ngAdd({ project: 'frontend', mode: 'autohost' }), createWorkspace(), stubContext());
     expect(first.read('/src/app/app.config.ts')!.toString()).toContain('offlineCollections');
 
     const switched = await runRule(ngAdd({ project: 'frontend', mode: 'cdn' }), first, stubContext());
 
     const config = switched.read('/src/app/app.config.ts')!.toString();
-    expect(config).toContain('provideIconify()');
+    expect(config).toContain('provideIconifyStack()');
     expect(config).not.toContain('offlineCollections');
 
     expect(switched.exists('/src/ngx-iconify/icon-subset.ts')).toBe(false);

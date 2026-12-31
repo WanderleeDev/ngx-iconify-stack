@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment node
+ */
 import { HostTree, Tree } from '@angular-devkit/schematics';
 import { generateIconSubset, directedInstallCommand } from './generate-icon-subset';
 import { runRule } from './spec-run-rule';
@@ -114,7 +117,7 @@ describe('generateIconSubset', () => {
     expect(mockedSpawnSync).not.toHaveBeenCalled();
 
     const config = tree.read('/src/app/app.config.ts')!.toString();
-    expect(config).toContain('provideIconify({ offlineCollections: iconSubset })');
+    expect(config).toContain('provideIconifyStack({ offlineCollections: iconSubset })');
   });
 
   it('declares and directed-installs missing sets before building the subset', async () => {

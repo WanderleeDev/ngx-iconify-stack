@@ -14,145 +14,76 @@ Driven by signals, with offline icon subsetting and zero runtime overhead.
 [![SSR](https://img.shields.io/badge/SSR-ready-4ade80.svg?style=flat-square)](https://angular.dev/guide/ssr)
 [![AI Skill](https://img.shields.io/badge/AI%20Skill-ready-6366f1.svg?style=flat-square)](#-ai-code-assistants-integration)
 
-[📦 npm](https://www.npmjs.com/package/ngx-iconify-stack) · [📖 Docs](https://ngx-iconify-stack-docs.wanderlee.site/docs) · [⭐ Star on GitHub](https://github.com/WanderleeDev/ngx-iconify-stack) · [🔤 Iconify](https://iconify.design)
+[📦 npm](https://www.npmjs.com/package/ngx-iconify-stack) · [📖 Docs](https://ngx-iconify-stack-docs.wanderlee.site/) · [⭐ Star on GitHub](https://github.com/WanderleeDev/ngx-iconify-stack) · [🔤 Iconify](https://iconify.design)
 
 </div>
 
 ---
 
-## 🚀 Features
+## 🚀 Quick Start (CDN — 3 steps)
 
-- **⚡ Single Command Setup:** Fully configured via standard `ng add ngx-iconify-stack`.
-- **📦 Offline Icon Subsetting:** Only the icons you actually use ship with your app — no CDN dependency at runtime.
-- **🧱 Angular Signals:** Built natively with reactive signals for maximum performance.
-- **🌍 SSR & Hydration Ready:** Icons in your subset render as inline SVG on the server — zero flicker or hydration gap.
-- **🔀 Smart Fallback:** Icons outside the subset resolve through the native `<iconify-icon>` web component from the Iconify CDN.
-- **🤖 AI Code Assistants Integration:** Work with AI coding assistants using the generated `SKILL.md` standard.
-
----
-
-## 📦 Installation
+### 1. Install
 
 ```bash
 ng add ngx-iconify-stack
 ```
 
-The schematic asks for the **delivery mode**, installs `iconify-icon`, adds the provider to `app.config.ts`, and asks whether to generate the AI agent skill. In `autohost` mode (default) it also scans your templates, generates the offline icon subset, adds the required `@iconify-json/*` dependencies, and wires the `ngx-iconify-stack:generate-icons` script into `prebuild`. See [Delivery modes](#-delivery-modes) below.
+### 2. Register the provider
 
-> [!TIP]
-> **Using Bun?**
-> Since `ng add` is not supported in Bun environments, use the manual two-step process:
->
-> ```bash
-> bun add ngx-iconify-stack
-> ng generate ngx-iconify-stack:ng-add
-> ```
-
-> [!TIP]
-> **Using an Nx monorepo?**
-> Since `ng add` doesn't run in Nx workspaces, use the Nx-native two-step process:
->
-> ```bash
-> nx add ngx-iconify-stack
-> nx g ngx-iconify-stack:ng-add --project <app-name>
-> ```
-
----
-
-## 🛠️ Setup
-
-Provide the offline icon subset in your `app.config.ts`:
+Automatically configured by `ng add`. Or manually:
 
 ```typescript
 import { ApplicationConfig } from '@angular/core';
-import { provideIconify } from 'ngx-iconify-stack';
-import { iconSubset } from './ngx-iconify/icon-subset';
+import { provideIconifyStack } from 'ngx-iconify-stack';
 
 export const appConfig: ApplicationConfig = {
-  providers: [provideIconify({ offlineCollections: iconSubset })],
+  providers: [provideIconifyStack()],
 };
 ```
 
-The subset is generated at build time by the included schematic — it scans your templates and ships only the icons you actually use:
-
-```bash
-npx ng generate ngx-iconify-stack:generate-icon-subset --project <project-name>
-# or, if the schematic wired it up for you:
-npm run ngx-iconify-stack:generate-icons
-```
-
-> [!NOTE]
-> In a monorepo (Nx or multi-project Angular workspace) always pass `--project <app-name>` — without it, the schematic targets the first application project it finds.
-
-### Dynamic icons (signals & services)
-
-The scanner only captures **static template literals** (`icon="mdi:home"`). Icons resolved at runtime from signals or services are not scanned — they are not false positives and simply load from the CDN by default. To include one in the SSR offline subset, declare it in `src/ngx-iconify/icon-manifest.ts` (`dynamicSubsetIcons`) or run:
-
-```bash
-ng g ngx-iconify-stack:add-icon --project <project-name> --icon mdi:home
-```
-
-The `add-icon` schematic validates the icon (installing the icon set if needed), appends it to the manifest idempotently, and regenerates the subset.
-
----
-
-## 🌐 Delivery Modes
-
-`ng add ngx-iconify-stack` asks how icons should be loaded at runtime. You can also pass the flag explicitly:
-
-```bash
-ng add ngx-iconify-stack --mode autohost   # default
-ng add ngx-iconify-stack --mode cdn
-```
-
-| Mode | Subset file | `prebuild` wiring | `@iconify-json/*` deps | Provider in `app.config.ts` |
-| --- | --- | --- | --- | --- |
-| **`autohost`** (default) | ✅ generates `src/ngx-iconify/icon-subset.ts` | ✅ wires `generate-icons` into `prebuild` | ✅ added + **installed automatically** when missing | `provideIconify({ offlineCollections: iconSubset })` |
-| **`cdn`** | ❌ none | ❌ none | ❌ none | `provideIconify()` |
-
-**`autohost`** is SSR-safe offline delivery: templates are scanned, the subset ships only the icons you actually use, and any missing `@iconify-json/*` set is declared and installed on the same run — no manual `npm install` step. Missing sets are also resolved automatically whenever the subset regenerates (e.g. on `prebuild`).
-
-**`cdn`** uses the Iconify CDN only — no subset file and no build wiring. Re-running `ng add --mode cdn` on a project that previously used `autohost` **removes** the prior wiring (subset file, `prebuild` segment, and `generate-icons` script). Switching back to `autohost` regenerates everything.
-
-> [!TIP]
-> **Changing modes later?** Just re-run `ng add` with the other `--mode`. Both directions are idempotent — nothing is duplicated on reruns.
-
----
-
-## 🧩 Usage
+### 3. Use any icon
 
 ```typescript
 import { NgxIconify } from 'ngx-iconify-stack';
 
 @Component({
-  selector: 'app-example',
+  selector: 'app-header',
+  standalone: true,
   imports: [NgxIconify],
-  template: `
-    <ngx-iconify icon="mdi:home" [size]="24" />
-    <ngx-iconify icon="lucide:arrow-right" color="#f59e0b" />
-    <ngx-iconify icon="tabler:brand-github" [inline]="true" />
-  `,
+  template: `<ngx-iconify icon="mdi:home" [size]="24" />`,
 })
-export class ExampleComponent {}
+export class HeaderComponent {}
 ```
 
-| Input              | Type                                   | Description                                         |
-| ------------------ | -------------------------------------- | --------------------------------------------------- |
-| `icon`             | `string`                               | Iconify icon name, e.g. `"mdi:home"` (**required**) |
-| `size`             | `number`                               | Shorthand that sets both width and height           |
-| `width` / `height` | `number \| string`                     | Explicit dimensions (override `size`)               |
-| `color`            | `string`                               | CSS color for the icon                              |
-| `class`            | `string`                               | CSS class added to the rendered icon element        |
-| `inline`           | `boolean`                              | Align icon to the text baseline (applied on the host element) |
-| `mode`             | `"svg" \| "bg" \| "mask" \| "style"`   | Rendering mode for the web component                |
-| `forceCdn`         | `boolean`                              | Force CDN resolution and exclude from the generated subset |
-| `noObserver`       | `boolean`                              | Disable lazy rendering on scroll                    |
+That's it — icons resolve from the Iconify CDN automatically.
 
-These map to the [`<iconify-icon>` attributes](https://iconify.design/docs/iconify-icon/#attributes) — see the [Iconify docs](https://iconify.design/docs/) for icon names and behavior details.
+> [!TIP]
+> **Using Bun?** `ng add` isn't supported. Use the manual two-step:
+> ```bash
+> bun add ngx-iconify-stack
+> ng generate ngx-iconify-stack:ng-add
+> ```
+> **Using Nx?** `nx add ngx-iconify-stack` then `nx g ngx-iconify-stack:ng-add --project <app-name>`
 
 ---
 
-## ⚙️ How it works
+## 🧩 Component Inputs
+
+| Input        | Type                           | Description                                              |
+| ------------ | ------------------------------ | -------------------------------------------------------- |
+| `icon`       | `string`                       | Iconify icon name, e.g. `"mdi:home"` (**required**)      |
+| `size`       | `number \| string`             | Shorthand for both width and height                      |
+| `width`      | `number \| string`             | Explicit width (overrides `size`)                        |
+| `height`     | `number \| string`             | Explicit height (overrides `size`)                       |
+| `color`      | `string`                       | CSS color for the icon                                   |
+| `class`      | `string`                       | CSS class added to the rendered icon element             |
+| `inline`     | `boolean`                      | Align icon to the text baseline                          |
+
+**Advanced (CDN fallback only):** `mode`, `forceCdn`, `noObserver` — see [Advanced](#-advanced) below.
+
+---
+
+## 🌐 How It Works
 
 ```
 icon="mdi:home"
@@ -162,46 +93,106 @@ icon="mdi:home"
 │      └────────┬─────────┘
 │               │
 ┌▼──────────────▼────────────────────────┐
-│  Yes → inline <svg>                    │
-│  No  → <iconify-icon> resolved from CDN │
+│  Yes → inline <svg> (SSR-safe)        │
+│  No  → <iconify-icon> from CDN        │
 └────────────────────────────────────────┘
 ```
 
-- **In subset** → inline `<svg>` rendered on the server, no flicker or hydration gap.
-- **Not in subset** → `<iconify-icon>` web component resolves it from the Iconify CDN.
-- **`[forceCdn]="true"`** → skips the subset and resolves from the CDN even for subset icons (useful for icons deliberately kept out of the generated subset). The subset scanner also excludes any icon referenced with `forceCdn`, so regenerating drops it from `icon-subset.ts`.
-- Inputs are signals, so switching icons recalculates reactively — works in zoneless apps.
+- **CDN mode (default):** All icons resolve via the `<iconify-icon>` web component from the Iconify CDN. Zero build config.
+- **Offline mode (opt-in):** Scan templates to bundle only used icons as inline SVGs for SSR. See [Advanced: SSR Optimization](#-advanced-ssr-optimization).
 
-**ngx-iconify-stack is a thin Angular wrapper around [Iconify](https://iconify.design).** It provides:
-- Signal-based reactivity for smooth icon switching
-- SSR-safe offline subsetting (no runtime CDN dependency for subset icons)
-- Zero runtime overhead via Angular's standalone component model
+---
 
-For icon names, transformations, rendering modes, and more — consult the [Iconify documentation](https://iconify.design/docs/).
+## 📦 Delivery Modes
+
+`ng add ngx-iconify-stack` asks how icons should be loaded. You can also pass the flag explicitly:
+
+```bash
+ng add ngx-iconify-stack --mode cdn        # default
+ng add ngx-iconify-stack --mode autohost   # offline SSR subset
+```
+
+| Mode         | Subset file | `prebuild` wiring | `@iconify-json/*` deps | Provider call                             |
+| ------------ | ----------- | ----------------- | ---------------------- | ----------------------------------------- |
+| **`cdn`** (default) | ❌ none | ❌ none | ❌ none | `provideIconifyStack()`                        |
+| **`autohost`** | ✅ generates `src/ngx-iconify/icon-subset.ts` | ✅ wires `generate-icons` into `prebuild` | ✅ added + installed | `provideIconifyStack({ offlineCollections: iconSubset })` |
+
+Switching modes later is idempotent — just re-run `ng add` with the other `--mode`.
+
+---
+
+## 🔧 Advanced: SSR Optimization (Offline Subset)
+
+For SSR apps that want zero runtime network requests, generate a local icon subset:
+
+```bash
+ng generate ngx-iconify-stack:generate-icon-subset --project <project-name>
+# or, if wired by autohost mode:
+npm run ngx-iconify-stack:generate-icons
+```
+
+Then register it:
+
+```typescript
+import { provideIconifyStack } from 'ngx-iconify-stack';
+import { iconSubset } from './ngx-iconify/icon-subset';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideIconifyStack({ offlineCollections: iconSubset })],
+};
+```
+
+### Dynamic icons
+
+The scanner only captures **static template literals** (`icon="mdi:home"`). Icons from signals/services aren't scanned. To include them in the subset:
+
+```bash
+ng g ngx-iconify-stack:add-icon --project <project-name> --icon mdi:home
+```
+
+Or declare them in `src/ngx-iconify/icon-manifest.ts` (`dynamicSubsetIcons`).
+
+### Scanner limitations
+
+- Only captures `icon="prefix:name"` and `icon: 'prefix:name'` in TypeScript files.
+- Does **not** capture `[icon]="variable"` or dynamic bindings.
+- Scans all `.ts`/`.html` under `src/`, including spec files — test-only icons may leak into the subset.
+
+---
+
+## 🔧 Advanced: Component Inputs (CDN-only)
+
+These inputs only affect the `<iconify-icon>` web component fallback:
+
+| Input        | Type                                   | Description                                         |
+| ------------ | -------------------------------------- | --------------------------------------------------- |
+| `mode`       | `"svg" \| "bg" \| "mask" \| "style"`   | Rendering mode for the web component                |
+| `forceCdn`   | `boolean`                              | Force CDN resolution, skip offline subset           |
+| `noObserver` | `boolean`                              | Disable lazy rendering on scroll                    |
 
 ---
 
 ## 🤖 AI Code Assistants Integration
 
-`ng add` can generate a `SKILL.md` standard file for AI coding assistants (Claude, Cursor, Copilot, and others). It encodes the library's usage patterns — setup, `ngx-iconify` component inputs, icon subsetting, and SSR-safe rendering — so your AI agent works with the library correctly without guessing.
+`ng add` can generate a `SKILL.md` for AI coding assistants (Claude, Cursor, Copilot, etc.). It encodes usage patterns so your AI agent works with the library correctly.
 
-The generated skill also ships three **read-only catalog schematics** that prevent icon hallucination:
+The generated skill ships three **read-only catalog schematics** to prevent icon hallucination:
 
-| Schematic | Command | Purpose |
-| --------- | ------- | ------- |
-| `list-sets` | `ng g ngx-iconify-stack:list-sets --project <name> [--search <term>] [--category <name>] [--limit <N>]` | Lists real Iconify sets from the catalog (never invent one) |
-| `validate-set` | `ng g ngx-iconify-stack:validate-set --project <name> --prefix <prefix>` | Confirms a set exists and prints its metadata + samples |
-| `validate-icon` | `ng g ngx-iconify-stack:validate-icon --project <name> --icon <prefix>:<name>` (repeatable) | Validates that an icon reference is well-formed AND actually exists — fails hard on unknown sets/icons |
+| Schematic      | Command                                                                 | Purpose                                              |
+| -------------- | ----------------------------------------------------------------------- | ---------------------------------------------------- |
+| `list-sets`    | `ng g ngx-iconify-stack:list-sets --project <name> [--search <term>]`   | Lists real Iconify sets from the catalog              |
+| `validate-set` | `ng g ngx-iconify-stack:validate-set --project <name> --prefix <prefix>` | Confirms a set exists and prints metadata            |
+| `validate-icon` | `ng g ngx-iconify-stack:validate-icon --project <name> --icon <prefix>:<name>` | Validates icon references exist                    |
 
-All three are read-only: they read `node_modules/@iconify/collections` and installed `@iconify-json/*` sets, never write files, never spawn processes, and never hit the network. The `skill` schematic declares `@iconify/collections` as a devDependency so the tools work out of the box. Only `add-icon` auto-installs a missing set.
+All three are read-only: they read `node_modules/@iconify/collections`, never write files, never hit the network.
 
 ---
 
 ## 🤝 Contributing & Issues
 
-Contributions are welcome! If you find a bug or have a suggestion, feel free to open an issue or submit a pull request:
-- Report bugs or request features on [GitHub Issues](https://github.com/WanderleeDev/ngx-iconify-stack/issues).
-- For local development guidelines (how to build, test, and run the demo), please refer to the workspace [README](../../README.md).
+Contributions are welcome! Report bugs or request features on [GitHub Issues](https://github.com/WanderleeDev/ngx-iconify-stack/issues).
+
+For local development guidelines, refer to the workspace [README](../../README.md).
 
 ---
 

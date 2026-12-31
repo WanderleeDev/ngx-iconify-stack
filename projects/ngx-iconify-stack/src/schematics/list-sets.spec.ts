@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment node
+ */
 import { HostTree } from '@angular-devkit/schematics';
 import { listSets } from './list-sets';
 import { runRule } from './spec-run-rule';

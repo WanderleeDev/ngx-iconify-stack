@@ -407,28 +407,28 @@ function removeIconifyScripts(pkg: { scripts?: Record<string, string> }): boolea
 }
 
 /**
- * Build the `provideIconify(...)` call string fed to `patchAppConfig`.
+ * Build the `provideIconifyStack(...)` call string fed to `patchAppConfig`.
  * Single source of truth for the provider patch so ng-add (cdn) and
  * generate-icon-subset (autohost) cannot drift apart.
- * - `cdn`: bare `provideIconify()` — CDN-only, no offline subset.
- * - `autohost` with `subsetImport`: `provideIconify({ offlineCollections: <ref> })`.
+ * - `cdn`: bare `provideIconifyStack()` — CDN-only, no offline subset.
+ * - `autohost` with `subsetImport`: `provideIconifyStack({ offlineCollections: <ref> })`.
  */
 export function providerCallFor(
   mode: 'cdn' | 'autohost',
   subsetImport?: string,
 ): string {
-  if (mode === 'cdn') return 'provideIconify()';
+  if (mode === 'cdn') return 'provideIconifyStack()';
   return subsetImport
-    ? `provideIconify({ offlineCollections: ${subsetImport} })`
-    : 'provideIconify()';
+    ? `provideIconifyStack({ offlineCollections: ${subsetImport} })`
+    : 'provideIconifyStack()';
 }
 
 export async function patchAppConfig(
   tree: Tree,
   context: SchematicContext,
   projectSourceRoot: string,
-  provideCall: string, // e.g. "provideIconify({ offlineCollections: [] })"
-  providerName: string, // e.g. "provideIconify"
+  provideCall: string, // e.g. "provideIconifyStack({ offlineCollections: [] })"
+  providerName: string, // e.g. "provideIconifyStack"
   moduleName: string, // e.g. "ngx-iconify-stack"
   projectName?: string,
   extraImports?: { symbol: string; module: string }[],
@@ -437,7 +437,10 @@ export async function patchAppConfig(
 
   if (!startFile) {
     context.logger.warn(
-      `Could not find app.config.ts or main.ts — add ${providerName}() manually.`,
+      `Could not find app.config.ts or main.ts — add ${providerName}() manually.\n` +
+        `  Add to your providers array:\n` +
+        `    import { ${providerName} } from '${moduleName}';\n` +
+        `    ${provideCall}`,
     );
     return;
   }
@@ -483,7 +486,13 @@ export async function patchAppConfig(
     return;
   }
 
-  context.logger.warn(`Could not inject/update the provider in ${startFile}.`);
+  context.logger.warn(
+    `Could not inject/update the provider in ${startFile}.\n` +
+      `  Add manually:\n` +
+      `    import { ${providerName} } from '${moduleName}';\n` +
+      `    // in your providers array:\n` +
+      `    ${provideCall}`,
+  );
 }
 
 async function applySmartPatch(

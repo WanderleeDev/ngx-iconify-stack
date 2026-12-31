@@ -1,9 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { TestBed } from '@angular/core/testing';
-import { provideIconify } from './provide-iconify';
+import { provideIconifyStack } from './provide-iconify';
 import { ErrorHandler } from '@angular/core';
 
-describe('provideIconify', () => {
+describe('provideIconifyStack', () => {
   let mockErrorHandler: Partial<ErrorHandler>;
 
   beforeEach(() => {
@@ -19,7 +19,7 @@ describe('provideIconify', () => {
   });
 
   it('returns EnvironmentProviders with config token and initializer', () => {
-    const providers = provideIconify({ offlineCollections: [] });
+    const providers = provideIconifyStack({ offlineCollections: [] });
 
     expect(providers).toBeDefined();
     expect(typeof providers).toBe('object');
@@ -30,7 +30,7 @@ describe('provideIconify', () => {
       offlineCollections: [{ prefix: 'mdi', icons: {} }],
       apiProvider: { name: 'custom', resource: '/api' },
     };
-    const providers = provideIconify(config);
+    const providers = provideIconifyStack(config);
 
     expect(providers).toBeDefined();
   });
@@ -40,7 +40,7 @@ describe('provideIconify', () => {
 
     TestBed.configureTestingModule({
       providers: [
-        provideIconify({}),
+        provideIconifyStack({}),
         { provide: PLATFORM_ID, useValue: 'server' },
         { provide: ErrorHandler, useValue: mockErrorHandler },
       ],

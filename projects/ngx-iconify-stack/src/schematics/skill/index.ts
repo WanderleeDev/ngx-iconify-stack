@@ -27,7 +27,7 @@ const SKILL_VERSION = '1.3.0';
 // ── SKILL content (Tier 2 — loaded on activation) ─────────
 const SKILL_CONTENT = `---
 name: ngx-iconify-stack
-description: "Trigger: ngx-iconify-stack, ngx-iconify, add iconify icons, icon subset, generate-icon-subset, SSR-safe icons. Signal-based Angular wrapper for Iconify — configure provideIconify, use the <ngx-iconify> component, generate offline icon subsets, handle SSR-safe rendering."
+description: "Trigger: ngx-iconify-stack, ngx-iconify, add iconify icons, icon subset, generate-icon-subset, SSR-safe icons. Signal-based Angular wrapper for Iconify — configure provideIconifyStack, use the <ngx-iconify> component, generate offline icon subsets, handle SSR-safe rendering."
 compatibility: Angular 20+ with TypeScript. Optional iconify-icon web component.
 metadata:
   author: WanderleeDev
@@ -47,11 +47,11 @@ Signal-based Angular wrapper for [Iconify](https://iconify.design) with SSR-safe
 - **Finding icons**: when the user does not know the exact icon name, ASK them which they prefer — offer the [Iconify icon sets catalog](https://icon-sets.iconify.design/) URL so they can browse it themselves, or offer to look it up for them (the agent can fetch that page to find the right set and exact \`prefix:name\`). Never silently decide on their behalf.
 - **SSR/offline**: icons that must render in server HTML need to be in the offline subset — run the subset generation after template changes.
 - **CDN-only**: skip \`offlineCollections\` entirely; the component works without the provider.
-- **Delivery mode**: \`ng add ngx-iconify-stack\` asks for the mode. \`autohost\` (default) generates the offline subset, adds \`@iconify-json/*\` dependencies (installing missing sets automatically), and wires \`prebuild\`. \`cdn\` uses the Iconify CDN only — no subset file, no prebuild wiring, provider is \`provideIconify()\`.
+- **Delivery mode**: \`ng add ngx-iconify-stack\` asks for the mode. \`cdn\` (default) uses the Iconify CDN only — no subset file, no prebuild wiring, provider is \`provideIconifyStack()\`. \`autohost\` generates the offline subset, adds \`@iconify-json/*\` dependencies (installing missing sets automatically), and wires \`prebuild\`.
 
 ## Constraints & Rules
 
-- Provide config **once** in root \`app.config.ts\` via \`provideIconify({ offlineCollections: iconSubset })\`.
+- Provide config **once** in root \`app.config.ts\` via \`provideIconifyStack()\` (CDN mode, default) or \`provideIconifyStack({ offlineCollections: iconSubset })\` (offline / SSR mode).
 - Regenerate the subset after adding/removing icons in templates: run \`npm run ngx-iconify-stack:generate-icons\` (wired into \`prebuild\`), or \`npx ng generate ngx-iconify-stack:generate-icon-subset --project <name>\`. Missing \`@iconify-json/*\` sets are declared and installed automatically on the next run.
 - In Nx workspaces run \`nx g ngx-iconify-stack:generate-icon-subset --project <name>\` instead of \`ng generate\`.
 - Icons in the subset render inline \`<svg>\` (no \`@defer\` needed — no hydration gap). Icons outside it render \`<iconify-icon>\` from the CDN.
@@ -92,23 +92,35 @@ When choosing icons, ALWAYS validate against the catalog/set first (validate-ico
 - Do NOT write manual SVG, \`innerHTML\` with icon strings, or custom icon-fetching logic.
 - Do NOT wrap subset icons in \`@defer\` — they are already SSR-safe inline SVG.
 - Do NOT ship full \`@iconify-json/*\` bundles to the client; always use the generated subset.
-- Do NOT call \`provideIconify()\` in a lazy/feature module — configure it once at the root.
+- Do NOT call \`provideIconifyStack()\` in a lazy/feature module — configure it once at the root.
 `;
 
 // ── references/api-reference (Tier 3 — loaded on demand) ─────────
 const API_REFERENCE_CONTENT = `# API Reference
 
-## \`provideIconify(config)\`
+## \`provideIconifyStack(config)\`
 
 Environment providers function. Call once in root \`app.config.ts\`.
 
 \`\`\`typescript
-import { provideIconify } from 'ngx-iconify-stack';
+import { provideIconifyStack } from 'ngx-iconify-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [
+    provideIconifyStack(), // CDN mode (default) — zero config
+  ],
+};
+\`\`\`
+
+Offline / SSR mode (autohost delivery) — pass the generated subset:
+
+\`\`\`typescript
+import { provideIconifyStack } from 'ngx-iconify-stack';
 import { iconSubset } from '../ngx-iconify/icon-subset';
 
 export const appConfig: ApplicationConfig = {
   providers: [
-    provideIconify({ offlineCollections: iconSubset }),
+    provideIconifyStack({ offlineCollections: iconSubset }),
   ],
 };
 \`\`\`

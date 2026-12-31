@@ -1,3 +1,6 @@
+/**
+ * @vitest-environment node
+ */
 import { HostTree, Tree } from '@angular-devkit/schematics';
 import { validateIcon } from './validate-icon';
 import { runRule } from './spec-run-rule';

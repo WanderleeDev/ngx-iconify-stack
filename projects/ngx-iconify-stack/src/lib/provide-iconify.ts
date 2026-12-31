@@ -9,7 +9,7 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { NGX_ICONIFY_CONFIG, NgxIconifyConfig } from './icon.config';
 
-export function provideIconify(config: NgxIconifyConfig = {}): EnvironmentProviders {
+export function provideIconifyStack(config: NgxIconifyConfig = {}): EnvironmentProviders {
   return makeEnvironmentProviders([
     { provide: NGX_ICONIFY_CONFIG, useValue: config },
     provideEnvironmentInitializer(() => {
@@ -17,6 +17,16 @@ export function provideIconify(config: NgxIconifyConfig = {}): EnvironmentProvid
       if (!isPlatformBrowser(platformId)) return;
 
       const errorHandler = inject(ErrorHandler);
+
+      // Only load iconify-icon when the CDN fallback is actually needed:
+      // - no offline collections (pure CDN mode), or
+      // - an API provider is configured (custom CDN endpoint).
+      // In pure offline mode (offlineCollections present, no apiProvider),
+      // skip the dynamic import entirely to avoid noise and the peer-dep warning.
+      const needsWebComponent =
+        !config.offlineCollections?.length || !!config.apiProvider;
+
+      if (!needsWebComponent) return;
 
       import('iconify-icon')
         .then(({ addCollection, addAPIProvider }) => {

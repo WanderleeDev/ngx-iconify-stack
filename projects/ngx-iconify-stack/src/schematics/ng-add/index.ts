@@ -22,13 +22,13 @@ import { generateIconSubset } from '../generate-icon-subset/index';
 import { NgAddOptions } from './schema';
 
 export function ngAdd(options: NgAddOptions): Rule {
-  const autohost = options.mode !== 'cdn';
+  const autohost = options.mode === 'autohost';
   return chain([
     addIconifyDependency(options),
     ...(autohost
-      ? // autohost (default): the subset schematic owns the whole flow —
+      ? // autohost: the subset schematic owns the whole flow —
         // scan, subset file, @iconify-json/* deps, prebuild wiring, and the
-        // `provideIconify({ offlineCollections: iconSubset })` provider patch.
+        // `provideIconifyStack({ offlineCollections: iconSubset })` provider patch.
         [generateIconSubset({ project: options.project })]
       : // cdn: provider without offlineCollections, no prebuild wiring, and
         // teardown of any previous autohost wiring/subset file.
@@ -80,7 +80,7 @@ function addProvider(options: NgAddOptions): Rule {
       context,
       sourceRoot,
       providerCallFor('cdn'),
-      'provideIconify',
+      'provideIconifyStack',
       'ngx-iconify-stack',
       projectName,
     );

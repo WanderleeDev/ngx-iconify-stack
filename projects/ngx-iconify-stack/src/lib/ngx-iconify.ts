@@ -132,16 +132,16 @@ export class NgxIconify {
   /** Convenience shorthand — sets both width and height */
   readonly size = input<number | string>();
 
-  /** Rendering mode for the web component */
+  /** Rendering mode for the web component (CDN fallback only — no-op for inline subset icons) @advanced */
   readonly mode = input<IconMode>();
 
   /** Render icon inline (aligns to text baseline) */
   readonly inline = input<boolean>(false, { transform: booleanAttribute });
 
-  /** Force CDN resolution for this icon, even if it exists in the subset */
+  /** Force CDN resolution for this icon, even if it exists in the subset @advanced */
   readonly forceCdn = input<boolean>(false, { transform: booleanAttribute });
 
-  /** Disable intersection observer for lazy loading */
+  /** Disable intersection observer for lazy loading (CDN fallback only) @advanced */
   readonly noObserver = input<boolean>(false, { transform: booleanAttribute });
 
   /** CSS color for the icon (replaces currentColor in monotone icons) */
@@ -160,7 +160,11 @@ export class NgxIconify {
   readonly displayHeight = computed<string | undefined>(() => {
     const value = this.height() ?? this.size();
     if (value === undefined) return undefined;
-    return typeof value === 'number' ? `${value}px` : value;
+    if (typeof value === 'number') return `${value}px`;
+    // Bare numeric strings (e.g. "24") get a px suffix for consistency
+    // with displayWidth; CSS-length strings ("1em", "24px") pass through.
+    if (/^\d+$/.test(value)) return `${value}px`;
+    return value;
   });
 
   /** SVG attribute form of a dimension: numbers stay unitless (bare SVG length). */

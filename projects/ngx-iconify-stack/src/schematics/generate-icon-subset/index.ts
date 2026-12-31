@@ -145,7 +145,7 @@ export function declareAndInstallMissingSets(
  * Full subset pipeline shared by generate-icon-subset and add-icon:
  * resolve project → scan templates → merge the dynamic-icon manifest →
  * declare/install missing sets → build + write icon-subset.ts → script wiring
- * and cleanup → wire `provideIconify` into the app config.
+ * and cleanup → wire `provideIconifyStack` into the app config.
  */
 export async function regenerateIconSubset(
   tree: Tree,
@@ -216,7 +216,7 @@ export async function regenerateIconSubset(
     context,
     sourceRoot,
     providerCallFor('autohost', 'iconSubset'),
-    'provideIconify',
+    'provideIconifyStack',
     'ngx-iconify-stack',
     projectName,
     [{ symbol: 'iconSubset', module: subsetImport }],
