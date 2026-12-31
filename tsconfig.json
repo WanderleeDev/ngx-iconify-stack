@@ -31,12 +31,6 @@
     },
     {
       "path": "./projects/ngx-iconify-stack/tsconfig.spec.json"
-    },
-    {
-      "path": "./projects/docs/tsconfig.app.json"
-    },
-    {
-      "path": "./projects/docs/tsconfig.spec.json"
     }
   ]
 }

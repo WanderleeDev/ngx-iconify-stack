@@ -1,0 +1,51 @@
+---
+title: Configuration
+description: Configure provideIconifyStack() — provider setup, offline collections and custom API providers.
+---
+
+## Provider setup
+
+Register the iconify configuration in your `app.config.ts` using `provideIconifyStack`:
+
+```ts
+import { ApplicationConfig } from '@angular/core';
+import { provideIconifyStack } from 'ngx-iconify-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideIconifyStack()], // CDN mode — zero config
+};
+```
+
+`ng add` wires this automatically.
+
+## Offline collections
+
+To render icons as inline SVG on the server (no runtime network request), pass your generated subset:
+
+```ts
+import { provideIconifyStack } from 'ngx-iconify-stack';
+import { iconSubset } from './ngx-iconify/icon-subset';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideIconifyStack({ offlineCollections: iconSubset })],
+};
+```
+
+In pure offline mode (collections present, no `apiProvider`), the dynamic `iconify-icon` import is skipped entirely.
+
+## Custom API provider
+
+Point Iconify at your own CDN endpoint:
+
+```ts
+provideIconifyStack({
+  apiProvider: { name: 'my-cdn', resource: 'https://my-cdn.example.com/icons' },
+})
+```
+
+## Configuration shape
+
+| Option | Type | Description |
+| --- | --- | --- |
+| `offlineCollections` | `IconifyJSON[]` | Icon sets bundled locally for inline SVG rendering |
+| `apiProvider` | `{ name: string; resource: string }` | Custom Iconify API provider |

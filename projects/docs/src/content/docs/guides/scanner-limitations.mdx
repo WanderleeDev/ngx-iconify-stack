@@ -1,0 +1,25 @@
+---
+title: Scanner Limitations
+description: What the icon subset scanner does and does not capture.
+---
+
+The `generate-icon-subset` schematic scans your project for icon usages. It is intentionally simple and has a few known blind spots.
+
+## Captured
+
+- `icon="prefix:name"` in templates
+- `icon: 'prefix:name'` in TypeScript files
+
+## Not captured
+
+- `[icon]="variable"` — dynamic bindings
+- icons computed in services or signals
+- icons referenced through `forceCdn` (explicitly excluded from the subset)
+
+## Side effect: spec files
+
+The scanner walks all `.ts`/`.html` files under `src/`, including spec files — test-only icons can leak into the production subset.
+
+## Workaround
+
+For icons the scanner misses, use the `add-icon` schematic or `icon-manifest.ts` — see [Dynamic Icons](/guides/dynamic-icons/).

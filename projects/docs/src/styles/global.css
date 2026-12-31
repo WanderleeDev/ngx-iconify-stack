@@ -1,0 +1,291 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter-tight";
+@import '@fontsource/inter';
+
+/* ──────────────────────────────────────────────────────────────
+   Palette derived from the ngx-iconify-stack shield logo
+   Primary Crimson Ruby ........ #D82155
+   Vibrant Violet Magenta Glow . #9D26B0
+   Deep Purple Violet .......... #4A1E6D
+   Dark Abyss Night ............ #140821
+   Electric Teal (tech accent) . #00D2FF
+   Lavender Gray Muted Violet .. #B3A4D4
+   Pure White Ice .............. #FFFFFF
+   Backgrounds: #11051D base · #1C0B30 cards · #331553 glows
+   ────────────────────────────────────────────────────────────── */
+
+:root {
+  --sl-font: 'Inter', sans-serif;
+  --sl-font-heading: 'Inter Tight Variable', sans-serif;
+
+  /* Brand palette */
+  --brand-pink: #d82155;
+  --brand-magenta: #9d26b0;
+  --brand-purple: #4a1e6d;
+  --brand-crimson: #d82155;
+  --brand-deep: #331553;
+  --brand-ink: #140821;
+  --brand-ice-white: #ffffff;
+  --brand-brushed-silver: #b3a4d4;
+  --brand-slate-gray: #7a6a99;
+  --brand-cyan: #00d2ff;
+
+  --brand-hero-gradient: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #d82155 38%,
+    #9d26b0 68%,
+    #4a1e6d 100%
+  );
+  --brand-active-gradient: linear-gradient(
+    90deg,
+    rgba(216, 33, 85, 0.18) 0%,
+    rgba(157, 38, 176, 0.22) 55%,
+    rgba(74, 30, 109, 0.2) 100%
+  );
+  --brand-active-text: #ffffff;
+  --brand-hero-shadow: rgba(216, 33, 85, 0.28);
+
+  /* Dark theme — Dark Abyss base, ruby/violet accents, cyan tech accent */
+  --sl-color-accent-low: #331553;
+  --sl-color-accent: #d82155;
+  --sl-color-accent-high: #ffffff;
+  --sl-color-text-accent: #00d2ff;
+  --sl-color-white: #ffffff;
+  --sl-color-gray-1: #e6dcf2;
+  --sl-color-gray-2: #b3a4d4;
+  --sl-color-gray-3: #7a6a99;
+  --sl-color-gray-4: #5a4a78;
+  --sl-color-gray-5: #3a2a55;
+  --sl-color-gray-6: #261738;
+  --sl-color-gray-7: #1c0b30;
+  --sl-color-black: #140821;
+  --sl-color-bg: #11051d;
+  --sl-color-bg-nav: #1c0b30;
+  --sl-color-bg-sidebar: #1c0b30;
+  --sl-color-hairline: rgba(179, 164, 212, 0.24);
+  --sl-color-hairline-light: rgba(179, 164, 212, 0.16);
+  --sl-color-hairline-shade: rgba(51, 21, 83, 0.55);
+  --sl-color-bg-inline-code: rgba(51, 21, 83, 0.6);
+  --sl-color-text-invert: #140821;
+  --sl-color-bg-accent: #d82155;
+  --sl-nextjs-header-bg-color: rgba(28, 11, 48, 0.78);
+}
+
+:root[data-theme='light'],
+[data-theme='light'] ::backdrop {
+  --brand-hero-gradient: linear-gradient(
+    110deg,
+    #140821 0%,
+    #4a1e6d 30%,
+    #9d26b0 62%,
+    #d82155 100%
+  );
+  --brand-active-gradient: linear-gradient(
+    90deg,
+    rgba(216, 33, 85, 0.1) 0%,
+    rgba(157, 38, 176, 0.12) 55%,
+    rgba(74, 30, 109, 0.12) 100%
+  );
+  --brand-active-text: #9d26b0;
+  --brand-hero-shadow: rgba(157, 38, 176, 0.2);
+
+  /* Light theme — ice base, ruby/violet accents */
+  --sl-color-accent-low: #f7e0e8;
+  --sl-color-accent: #d82155;
+  --sl-color-accent-high: #331553;
+  --sl-color-text-accent: #9d26b0;
+  --sl-color-white: #140821;
+  --sl-color-gray-1: #24103a;
+  --sl-color-gray-2: #4a1e6d;
+  --sl-color-gray-3: #7a6a99;
+  --sl-color-gray-4: #9586b5;
+  --sl-color-gray-5: #b3a4d4;
+  --sl-color-gray-6: #e8e0f4;
+  --sl-color-gray-7: #f5f0fb;
+  --sl-color-black: #faf7ff;
+  --sl-color-bg: #faf7ff;
+  --sl-color-bg-nav: rgba(250, 247, 255, 0.86);
+  --sl-color-bg-sidebar: #faf7ff;
+  --sl-color-hairline: rgba(122, 106, 153, 0.22);
+  --sl-color-hairline-light: rgba(179, 164, 212, 0.45);
+  --sl-color-hairline-shade: rgba(157, 38, 176, 0.18);
+  --sl-color-bg-inline-code: #ede5f7;
+  --sl-color-text-invert: #ffffff;
+  --sl-color-bg-accent: #d82155;
+  --sl-nextjs-header-bg-color: rgba(250, 247, 255, 0.82);
+}
+
+body {
+  font-family: var(--sl-font);
+}
+
+h1, h2, h3, h4, h5, h6, .site-title {
+  font-family: var(--sl-font-heading) !important;
+}
+
+/* Electric-teal technical accent for inline code in dark mode */
+:root[data-theme='dark'] .sl-markdown-content :not(pre) > code:not(.code-block) {
+  color: var(--brand-cyan);
+}
+
+/* Hero Title Gradient */
+.hero h1,
+.site-title {
+  background: var(--brand-hero-gradient) !important;
+  -webkit-background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  background-clip: text !important;
+  color: transparent !important;
+}
+
+.hero h1 {
+  filter: drop-shadow(0 10px 20px var(--brand-hero-shadow));
+}
+
+/* Sidebar and Table of Contents Active Item Highlight */
+.sidebar-content a[aria-current="page"],
+.right-sidebar a[aria-current="true"] {
+  background: var(--brand-active-gradient) !important;
+  color: var(--brand-active-text) !important;
+  border-inline-start: 3px solid var(--brand-pink) !important;
+  font-weight: 700 !important;
+}
+
+/* Ultra-Notorious 3D Floating Animation */
+@keyframes float3D {
+  0% {
+    transform: perspective(800px) rotateY(-35deg) rotateX(15deg) rotateZ(-2deg) translateY(0px);
+    filter: drop-shadow(30px 40px 60px rgba(0, 0, 0, 0.4));
+  }
+  50% {
+    transform: perspective(800px) rotateY(-25deg) rotateX(10deg) rotateZ(0deg) translateY(-30px);
+    filter: drop-shadow(50px 70px 90px rgba(0, 0, 0, 0.5));
+  }
+  100% {
+    transform: perspective(800px) rotateY(-35deg) rotateX(15deg) rotateZ(-2deg) translateY(0px);
+    filter: drop-shadow(30px 40px 60px rgba(0, 0, 0, 0.4));
+  }
+}
+
+.hero img,
+.hero picture img {
+  display: block !important;
+  max-width: 100% !important;
+  height: auto !important;
+  /* Apply the notorious animation - No hover interaction */
+  animation: float3D 6s ease-in-out infinite !important;
+  will-change: transform, filter;
+}
+
+/* Ensure the container has enough space for the extreme rotation */
+.hero .hero-image,
+.hero > div {
+  perspective: 1000px !important;
+  overflow: visible !important;
+  padding: 2rem !important;
+}
+
+/* Mobile version */
+@media (max-width: 50rem) {
+  @keyframes float3D-mobile {
+    0%, 100% { transform: perspective(600px) rotateY(-15deg) translateY(-0px); }
+    50% { transform: perspective(600px) rotateY(-10deg) translateY(-15px); }
+  }
+
+  .hero img,
+  .hero picture img {
+    animation: float3D-mobile 5s ease-in-out infinite !important;
+  }
+}
+
+/* Accessibility */
+@media (prefers-reduced-motion: reduce) {
+  .hero img,
+  .hero picture img {
+    animation: none !important;
+    transform: perspective(800px) rotateY(-25deg) rotateX(10deg) !important;
+  }
+}
+
+/* Custom Angular Badge */
+.badge-angular {
+  background: linear-gradient(
+    135deg,
+    rgba(216, 33, 85, 0.1) 0%,
+    rgba(157, 38, 176, 0.1) 55%,
+    rgba(74, 30, 109, 0.1) 100%
+  ) !important;
+  color: var(--brand-pink) !important;
+  border: 1.5px solid var(--brand-pink) !important;
+  font-weight: 700 !important;
+  backdrop-filter: blur(4px); /* Subtle glass effect */
+}
+
+/* Dark mode adjustment for visibility */
+[data-theme='dark'] .badge-angular {
+  background: linear-gradient(
+    135deg,
+    rgba(216, 33, 85, 0.24) 0%,
+    rgba(157, 38, 176, 0.34) 55%,
+    rgba(0, 210, 255, 0.16) 100%
+  ) !important;
+  color: var(--brand-ice-white) !important;
+  border-color: var(--brand-pink) !important;
+}
+
+/* Hero Actions Styling */
+.hero .actions {
+  gap: 1.5rem !important;
+  margin-top: 2.5rem !important;
+}
+
+.hero .actions a.sl-link-button {
+  border-radius: 12px !important;
+  padding: 0.8rem 2.2rem !important;
+  font-weight: 700 !important;
+  font-size: 1.1rem !important;
+  transition: all 0.3s ease !important;
+  text-decoration: none !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 0.5rem !important;
+}
+
+/* Primary Button (Quick Start) */
+.hero .actions a.sl-link-button.primary {
+  background: linear-gradient(135deg, #d82155 0%, #9d26b0 55%, #4a1e6d 100%) !important;
+  color: #ffffff !important;
+  border: none !important;
+  box-shadow: 0 10px 25px -5px rgba(216, 33, 85, 0.38) !important;
+}
+
+.hero .actions a.sl-link-button.primary:hover {
+  box-shadow: 0 15px 35px -5px rgba(74, 30, 109, 0.55) !important;
+  filter: brightness(1.08);
+}
+
+/* Secondary/Minimal Button */
+.hero .actions a.sl-link-button.minimal {
+  background: rgba(255, 255, 255, 0.04) !important;
+  backdrop-filter: blur(12px) !important;
+  border: 1.5px solid rgba(179, 164, 212, 0.28) !important;
+  color: var(--brand-ice-white) !important;
+}
+
+.hero .actions a.sl-link-button.minimal:hover {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border-color: var(--brand-magenta) !important;
+  box-shadow: 0 10px 20px -10px rgba(0, 0, 0, 0.35) !important;
+}
+
+[data-theme='light'] .hero .actions a.sl-link-button.minimal {
+  background: rgba(20, 8, 33, 0.04) !important;
+  border-color: rgba(179, 164, 212, 0.65) !important;
+  color: var(--brand-deep) !important;
+}
+
+[data-theme='light'] .hero .actions a.sl-link-button.minimal:hover {
+  background: rgba(216, 33, 85, 0.06) !important;
+  border-color: var(--brand-magenta) !important;
+}

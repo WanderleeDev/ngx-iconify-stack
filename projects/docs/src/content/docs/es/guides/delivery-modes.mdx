@@ -1,0 +1,30 @@
+---
+title: Modos de Entrega
+description: Elige entre cdn (default) y autohost (subset offline SSR) para la entrega de iconos.
+---
+
+`ng add ngx-iconify-stack` pregunta cómo se cargan los iconos en runtime. También puedes pasar el flag explícitamente:
+
+```bash
+ng add ngx-iconify-stack --mode cdn        # default: solo CDN de Iconify
+ng add ngx-iconify-stack --mode autohost   # subset offline, SSR-safe
+```
+
+## Comparación
+
+| Modo | Archivo subset | Wiring `prebuild` | Deps `@iconify-json/*` | Provider en `app.config.ts` |
+| --- | --- | --- | --- | --- |
+| **`cdn`** (default) | ❌ ninguno | ❌ ninguno | ❌ ninguno | `provideIconifyStack()` |
+| **`autohost`** | ✅ genera `src/ngx-iconify/icon-subset.ts` | ✅ cablea `generate-icons` en `prebuild` | ✅ agregadas + instaladas automáticamente | `provideIconifyStack({ offlineCollections: iconSubset })` |
+
+## `cdn` (default)
+
+Usa solo el CDN de Iconify — sin archivo subset, sin wiring de build, sin dependencias extra. Ideal para empezar o cuando tus iconos son totalmente dinámicos.
+
+## `autohost`
+
+Entrega offline SSR-safe. Escanea tus templates, genera un subset con solo los iconos que usas, instala los sets `@iconify-json/*` que faltan y cablea `generate-icons` en `prebuild`.
+
+## Cambiar de modo
+
+Re-ejecutar `ng add` con el otro `--mode` es idempotente en ambas direcciones — elimina o regenera el wiring previo, nada se duplica.

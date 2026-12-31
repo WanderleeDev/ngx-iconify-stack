@@ -1,0 +1,32 @@
+---
+title: Dynamic Icons
+description: Handle icons resolved at runtime from signals, CMS, or APIs.
+---
+
+The subset scanner only captures **static template literals** (`icon="mdi:home"`). Icons resolved at runtime from signals, services, or an API are not scanned — they load from the CDN by default.
+
+## Option 1 — `add-icon` schematic
+
+Validate the icon, append it to the manifest idempotently, and regenerate the subset:
+
+```bash
+ng g ngx-iconify-stack:add-icon --project <project-name> --icon mdi:home
+```
+
+## Option 2 — manifest file
+
+Declare dynamic icons in `src/ngx-iconify/icon-manifest.ts`:
+
+```ts
+export const dynamicSubsetIcons = ['mdi:home', 'lucide:star'];
+```
+
+Then regenerate:
+
+```bash
+ng generate ngx-iconify-stack:generate-icon-subset --project <project-name>
+```
+
+## If you skip this
+
+Icons outside the subset simply resolve through the `<iconify-icon>` web component from the Iconify CDN — no errors, no build failure. You only need the manifest for icons that must render inline on the server.

@@ -28,14 +28,10 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: projects/docs/package-lock.json
 
-      - name: Install dependencies
-        run: npm ci
-
-      # Fresh CI has no dist; the docs prebuild runs `ng g` from the built library,
-      # so the library (FESM + compiled schematics) must exist before build:docs.
-      - name: Build Library
-        run: npm run build:lib
+      - name: Install Docs dependencies
+        run: npm ci --prefix projects/docs
 
       - name: Build Docs
         run: npm run build:docs
@@ -45,7 +41,7 @@ jobs:
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: pages deploy dist/docs/browser --project-name=ngx-iconify-stack-docs
+          command: pages deploy projects/docs/dist --project-name=ngx-iconify-stack-docs
           preCommands: |
             # Create the Pages project on first deploy (no-op if it already exists)
             wrangler pages project create ngx-iconify-stack-docs --production-branch=main || true

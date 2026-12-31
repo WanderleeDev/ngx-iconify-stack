@@ -1,0 +1,90 @@
+---
+title: Quick Start
+description: Get ngx-iconify-stack running in 3 steps with CDN mode.
+---
+
+<div style="display: flex; justify-content: center; margin-bottom: 2rem;">
+  <img 
+    src="/banner.png" 
+    alt="ngx-iconify-stack banner" 
+    style="border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.1);"
+  />
+</div>
+
+A hybrid Iconify engine for **Angular 20+** — auto-subsetted local SVGs for instant SSR, with automatic CDN fallback for dynamic icons.
+
+## Installation
+
+```bash
+ng add ngx-iconify-stack
+```
+
+The schematic asks for the **delivery mode** (default: `cdn`), installs `iconify-icon`, adds the provider to `app.config.ts`, and asks whether to generate the AI agent skill.
+
+> Using Bun or Nx? `ng add` doesn't run there — see the manual two-step alternatives below.
+
+### Bun (manual two-step)
+
+```bash
+bun add ngx-iconify-stack
+ng generate ngx-iconify-stack:ng-add
+```
+
+### Nx workspaces (manual two-step)
+
+```bash
+nx add ngx-iconify-stack
+nx g ngx-iconify-stack:ng-add --project <app-name>
+```
+
+## 3-step quick start (CDN)
+
+### 1. Install
+
+```bash
+ng add ngx-iconify-stack
+```
+
+### 2. Provider (auto-configured)
+
+```ts
+// app.config.ts
+import { provideIconifyStack } from 'ngx-iconify-stack';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideIconifyStack()], // CDN by default — zero config
+};
+```
+
+### 3. Use any icon
+
+```ts
+import { Component } from '@angular/core';
+import { NgxIconify } from 'ngx-iconify-stack';
+
+@Component({
+  selector: 'app-header',
+  standalone: true,
+  imports: [NgxIconify],
+  template: `<ngx-iconify icon="lucide:sun" [size]="20" [inline]="true" />`,
+})
+export class HeaderComponent {}
+```
+
+**Done.** Icons resolve automatically from the Iconify CDN. No subset, no prebuild, no scripts.
+
+## Delivery modes
+
+| Mode | Subset file | `prebuild` wiring | `@iconify-json/*` deps | Provider in `app.config.ts` |
+| --- | --- | --- | --- | --- |
+| **`cdn`** (default) | ❌ none | ❌ none | ❌ none | `provideIconifyStack()` |
+| **`autohost`** | ✅ generates `src/ngx-iconify/icon-subset.ts` | ✅ wires `generate-icons` into `prebuild` | ✅ added + installed automatically when missing | `provideIconifyStack({ offlineCollections: iconSubset })` |
+
+Switching modes later is idempotent — just re-run `ng add` with the other `--mode`.
+
+## Next steps
+
+- [Component API](/reference/api/) — inputs, rendering modes and how resolution works.
+- [Schematics](/reference/schematics/) — `ng-add`, `generate-icon-subset`, `add-icon`, catalog tools and `skill`.
+- [Delivery Modes](/guides/delivery-modes/) — detailed guide on choosing and switching modes.
+- [Dynamic Icons](/guides/dynamic-icons/) — handling icons from signals, CMS, or APIs.

@@ -1,0 +1,28 @@
+---
+title: Errores Comunes
+description: Errores comunes y troubleshooting para ngx-iconify-stack.
+---
+
+## Errores comunes
+
+### "Could not load 'iconify-icon'"
+
+Falta la peer dependency `iconify-icon`. Instálala:
+
+```bash
+npm install iconify-icon
+```
+
+### Los iconos no renderizan inline después de agregar nuevos
+
+El subset está desactualizado. Regeneralo:
+
+```bash
+npm run ngx-iconify-stack:generate-icons
+```
+
+O ejecuta `ng generate ngx-iconify-stack:generate-icon-subset --project <name>`.
+
+### El scanner omitió mis iconos dinámicos
+
+El scanner solo captura literales estáticos. Usa `add-icon` o declara en `icon-manifest.ts`.

@@ -1,0 +1,60 @@
+---
+title: Schematics
+description: ng add, generate-icon-subset, add-icon, schematics de catálogo y skill.
+---
+
+## `ng add`
+
+```bash
+ng add ngx-iconify-stack                  # pregunta el modo de entrega (default: cdn)
+ng add ngx-iconify-stack --mode cdn       # solo CDN, sin subset, sin wiring de build
+ng add ngx-iconify-stack --mode autohost  # subset offline, SSR-safe
+```
+
+El schematic instala `iconify-icon`, agrega `provideIconifyStack(...)` a `app.config.ts`, y pregunta si generar el skill de AI. Cambiar de modo después es idempotente en ambas direcciones.
+
+### Bun (proceso manual de dos pasos)
+
+```bash
+bun add ngx-iconify-stack
+ng generate ngx-iconify-stack:ng-add
+```
+
+### Workspaces Nx (proceso manual de dos pasos)
+
+```bash
+nx add ngx-iconify-stack
+nx g ngx-iconify-stack:ng-add --project <app-name>
+```
+
+## `generate-icon-subset`
+
+Escanea tus templates buscando literales de iconos estáticos y reconstruye el subset offline:
+
+```bash
+npx ng generate ngx-iconify-stack:generate-icon-subset --project <project-name>
+# o, una vez cableado por ng add en prebuild:
+npm run ngx-iconify-stack:generate-icons
+```
+
+## `add-icon`
+
+Para iconos resueltos en runtime desde signals o services (que el scanner no puede ver). Valida el icono — instalando su set de iconos si es necesario — lo agrega al manifest de forma idempotente, y regenera el subset:
+
+```bash
+ng g ngx-iconify-stack:add-icon --project <project-name> --icon mdi:home
+```
+
+## Schematics de catálogo (solo lectura)
+
+Tres schematics evitan que agentes (y humanos) inventen nombres de iconos. Todos son de solo lectura: leen `node_modules/@iconify/collections` y los sets `@iconify-json/*` instalados, nunca escriben archivos, nunca lanzan procesos, y nunca tocan la red.
+
+| Schematic | Comando | Propósito |
+| --- | --- | --- |
+| `list-sets` | `ng g ngx-iconify-stack:list-sets --project <name> [--search <term>] [--category <name>] [--limit <N>]` | Lista sets reales de Iconify del catálogo (nunca inventa uno) |
+| `validate-set` | `ng g ngx-iconify-stack:validate-set --project <name> --prefix <prefix>` | Confirma que un set existe e imprime su metadata + samples |
+| `validate-icon` | `ng g ngx-iconify-stack:validate-icon --project <name> --icon <prefix>:<name>` (repetible) | Valida que una referencia de icono esté bien formada Y exista — falla en sets/iconos desconocidos |
+
+## `skill`
+
+Genera el archivo estándar `SKILL.md` para asistentes de código AI (Claude, Cursor, Copilot, …), codificando setup, inputs del componente, subsetting de iconos y renderizado SSR-safe — y declara `@iconify/collections` como devDependency para que las herramientas de catálogo funcionen out of the box.

@@ -1,0 +1,36 @@
+---
+title: Ngx-iconify-stack
+description: Hybrid local-subset + CDN-fallback Iconify engine for Angular 20+ Signals. SSR-safe, offline-first, CLI-automated.
+template: splash
+hero:
+  tagline: A hybrid Iconify engine for Angular 20+. Auto-subsetted local SVGs for instant SSR, with automatic CDN fallback for dynamic icons.
+  image:
+    file: ../../assets/banner-logo.png
+  actions:
+    - text: Quick Start
+      link: /guides/quick-start/
+      icon: right-arrow
+    - text: Component API
+      link: /reference/api/
+      icon: document
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## Features
+
+<CardGrid stagger>
+	<Card title="Hybrid Architecture" icon="puzzle">
+		Known icons render synchronously from a tree-shaken local subset. Dynamic icons automatically fetch from the Iconify CDN.
+	</Card>
+	<Card title="Zero Flicker SSR" icon="approve-check-circle">
+		Subset icons render as inline SVG on the server. No layout shift, no hydration gap.
+	</Card>
+	<Card title="AI Agent Integration" icon="open-book">
+		Generate a localized AI Agent Skill to configure LLM coding assistants for error-free implementation.
+	</Card>
+	<Card title="Single Command" icon="rocket">
+		Automatic configuration via `ng add`. CDN by default, zero config required.
+	</Card>
+</CardGrid>

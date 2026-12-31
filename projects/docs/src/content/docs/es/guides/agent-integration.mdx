@@ -1,0 +1,28 @@
+---
+title: Integración con Agentes de IA
+description: Genera un SKILL.md para que los asistentes de código usen ngx-iconify-stack correctamente.
+---
+
+`ng add` puede generar un archivo estándar `SKILL.md` para asistentes de código AI (Claude, Cursor, Copilot y otros). Codifica setup, inputs del componente, subsetting de iconos y renderizado SSR-safe — para que tu agente use la librería correctamente en vez de adivinar.
+
+## Schematics de catálogo
+
+El skill generado incluye tres schematics de catálogo de **solo lectura** que evitan inventar iconos:
+
+| Schematic | Comando | Propósito |
+| --- | --- | --- |
+| `list-sets` | `ng g ngx-iconify-stack:list-sets --project <name> [--search <term>] [--category <name>] [--limit <N>]` | Lista sets reales de Iconify del catálogo |
+| `validate-set` | `ng g ngx-iconify-stack:validate-set --project <name> --prefix <prefix>` | Confirma que un set existe e imprime metadata + samples |
+| `validate-icon` | `ng g ngx-iconify-stack:validate-icon --project <name> --icon <prefix>:<name>` (repetible) | Valida que un icono existe — falla en sets/iconos desconocidos |
+
+Los tres son de solo lectura: leen `node_modules/@iconify/collections` y los sets `@iconify-json/*` instalados, nunca escriben archivos, nunca lanzan procesos, y nunca tocan la red.
+
+## Schematic `skill`
+
+Regenera el skill en cualquier momento:
+
+```bash
+ng g ngx-iconify-stack:skill --project <project-name>
+```
+
+Declara `@iconify/collections` como devDependency para que las herramientas de catálogo funcionen out of the box.

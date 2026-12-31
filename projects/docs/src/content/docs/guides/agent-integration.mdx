@@ -1,0 +1,28 @@
+---
+title: AI Agent Integration
+description: Generate a SKILL.md so AI coding assistants use ngx-iconify-stack correctly.
+---
+
+`ng add` can generate a `SKILL.md` standard file for AI coding assistants (Claude, Cursor, Copilot, and others). It encodes setup, component inputs, icon subsetting, and SSR-safe rendering patterns — so your agent works with the library correctly instead of guessing.
+
+## Catalog schematics
+
+The generated skill ships three **read-only** catalog schematics that prevent icon hallucination:
+
+| Schematic | Command | Purpose |
+| --- | --- | --- |
+| `list-sets` | `ng g ngx-iconify-stack:list-sets --project <name> [--search <term>] [--category <name>] [--limit <N>]` | Lists real Iconify sets from the catalog |
+| `validate-set` | `ng g ngx-iconify-stack:validate-set --project <name> --prefix <prefix>` | Confirms a set exists and prints its metadata + samples |
+| `validate-icon` | `ng g ngx-iconify-stack:validate-icon --project <name> --icon <prefix>:<name>` (repeatable) | Validates that an icon reference exists — fails hard on unknown sets/icons |
+
+All three are read-only: they read `node_modules/@iconify/collections` and installed `@iconify-json/*` sets, never write files, never spawn processes, and never hit the network.
+
+## `skill` schematic
+
+Regenerate the skill at any time:
+
+```bash
+ng g ngx-iconify-stack:skill --project <project-name>
+```
+
+It declares `@iconify/collections` as a devDependency so the catalog tools work out of the box.

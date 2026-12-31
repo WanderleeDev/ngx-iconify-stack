@@ -1,0 +1,83 @@
+---
+title: Component API
+description: NgxIconify inputs, rendering modes, provideIconifyStack() and how icon resolution works.
+---
+
+## Usage
+
+```ts
+import { NgxIconify } from 'ngx-iconify-stack';
+
+@Component({
+  selector: 'app-example',
+  imports: [NgxIconify],
+  template: `
+    <ngx-iconify icon="mdi:home" [size]="24" />
+    <ngx-iconify icon="lucide:arrow-right" color="#f59e0b" />
+    <ngx-iconify icon="tabler:brand-github" [inline]="true" />
+  `,
+})
+export class ExampleComponent {}
+```
+
+## Inputs
+
+| Input | Type | Description |
+| --- | --- | --- |
+| `icon` | `string` | Iconify icon name, e.g. `"mdi:home"` (**required**) |
+| `size` | `number \| string` | Shorthand that sets both width and height |
+| `width` / `height` | `number \| string` | Explicit dimensions (override `size`) |
+| `color` | `string` | CSS color for the icon |
+| `class` | `string` | CSS class added to the rendered icon element |
+| `inline` | `boolean` | Align icon to the text baseline (applied on the host element) |
+
+### Advanced (CDN fallback only)
+
+| Input | Type | Description |
+| --- | --- | --- |
+| `mode` | `"svg" \| "bg" \| "mask" \| "style"` | Rendering mode for the web component (no-op for inline subset icons) |
+| `forceCdn` | `boolean` | Force CDN resolution and exclude from the generated subset |
+| `noObserver` | `boolean` | Disable lazy rendering on scroll (CDN fallback only) |
+
+## How resolution works
+
+```text
+icon="mdi:home"
+      │
+      ▼
+in offlineCollections? ──┐
+      │                  │
+  Yes → inline <svg>     No → <iconify-icon> resolved from CDN
+```
+
+- **In subset** → inline `<svg>` rendered on the server, no flicker or hydration gap.
+- **Not in subset** → `<iconify-icon>` web component resolves it from the Iconify CDN.
+- **`[forceCdn]="true"`** → skips the subset and resolves from the CDN even for subset icons.
+- Inputs are signals, so switching icons recalculates reactively — it works in zoneless apps.
+
+## provideIconifyStack(config?)
+
+Registers the iconify configuration as environment providers.
+
+```ts
+// CDN mode (default)
+provideIconifyStack()
+
+// Offline mode
+provideIconifyStack({ offlineCollections: iconSubset })
+
+// Custom API provider
+provideIconifyStack({ apiProvider: { name: 'my-cdn', resource: 'https://...' } })
+```
+
+In pure offline mode (offlineCollections present, no apiProvider), the dynamic `iconify-icon` import is skipped entirely to avoid peer-dependency noise.
+
+## Public API
+
+| Export | Kind | Description |
+| --- | --- | --- |
+| `NgxIconify` | component | The `<ngx-iconify>` standalone component. |
+| `provideIconifyStack(config?)` | function | Registers the iconify configuration as environment providers. |
+| `NGX_ICONIFY_CONFIG` | `InjectionToken` | Resolved `NgxIconifyConfig` (including `offlineCollections`). |
+| `lookupIcon(...)` | function | Looks up an icon in the provided collections (`IconLookupResult`). |
+| `IconMode` | type | `"svg" \| "bg" \| "mask" \| "style"`. |
