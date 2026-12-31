@@ -1,5 +1,28 @@
 # Changelog
 
+# [1.3.0](https://github.com/WanderleeDev/ngx-iconify-stack/compare/v1.3.0-next.2...v1.3.0) (2026-12-31)
+
+
+* feat(lib)!: CDN-first default and rename provideIconify to provideIconifyStack ([db044d7](https://github.com/WanderleeDev/ngx-iconify-stack/commit/db044d7f88a720b97d898b34e3d15dd0ca045706))
+
+
+### Features
+
+* **docs:** add /docs route with library documentation ([9d9f6f6](https://github.com/WanderleeDev/ngx-iconify-stack/commit/9d9f6f6701079ea20ebc0ddfcba81eebda430b84))
+* **docs:** add docs link to navbar ([86ea770](https://github.com/WanderleeDev/ngx-iconify-stack/commit/86ea7703669afbcd6e7d6c52320122ba32c6bba8))
+* **docs:** extract landing page into home-page component ([dd4bb9c](https://github.com/WanderleeDev/ngx-iconify-stack/commit/dd4bb9cf4ddfc91a4146f8988a6bc7e093695d2c))
+* **docs:** migrate documentation site to Astro + Starlight ([bed2274](https://github.com/WanderleeDev/ngx-iconify-stack/commit/bed2274646d3de3c8450ce6f2e7261085514d3b4))
+* **docs:** move interactive API reference from landing to component docs page ([55efe64](https://github.com/WanderleeDev/ngx-iconify-stack/commit/55efe648222a80341f44f4be9ccd49c8490d1b38))
+* **docs:** split /docs into sub-routes with sidebar navigation ([d0ae889](https://github.com/WanderleeDev/ngx-iconify-stack/commit/d0ae889ebead267d5403e471df85e9f7127d52c1))
+
+
+### BREAKING CHANGES
+
+* `provideIconify` was renamed to `provideIconifyStack`, and
+`ng add` now defaults to `cdn` mode instead of `autohost`.
+
+Co-authored-by: CommandCodeBot <noreply@commandcode.ai>
+
 # [1.3.0-next.2](https://github.com/WanderleeDev/ngx-iconify-stack/compare/v1.3.0-next.1...v1.3.0-next.2) (2026-08-14)
 
 
